@@ -7,30 +7,41 @@
   %define enable_python_manpage 1
 %endif
 
+%if 0%{?suse_version}
+  %define python2_devel python-devel
+  %define libdw_devel libdw-devel
+  %define libelf_devel libelf-devel
+%else
+  %define python2_devel python2-devel
+  %define libdw_devel elfutils-devel
+  %define libelf_devel elfutils-libelf-devel
+%endif
+
 Name: satyr
-Version: 0.9
-Release: 1%{?dist}
+Version: 0.13
+Release: 4%{?dist}
 Summary: Tools to create anonymous, machine-friendly problem reports
 Group: System Environment/Libraries
 License: GPLv2+
 URL: https://github.com/abrt/satyr
 Source0: https://fedorahosted.org/released/abrt/satyr-%{version}.tar.xz
-BuildRequires: python2-devel
-BuildRequires: elfutils-devel, elfutils-libelf-devel, binutils-devel
+BuildRequires: %{python2_devel}
+BuildRequires: %{libdw_devel}
+BuildRequires: %{libelf_devel}
+BuildRequires: binutils-devel
 BuildRequires: rpm-devel
-
-# We're going to switch to elfutils unwinder once it's available
-%if 0%{?rhel}
-%else
-# libunwind exists only on selected arches
-%ifarch %{arm} hppa ia64 mips ppc ppc64 %{ix86} x86_64
-BuildRequires: libunwind-devel >= 1.1
-%endif
-%endif
-
+BuildRequires: libtool
+BuildRequires: pkgconfig
+BuildRequires: automake
+BuildRequires: gcc-c++
 %if %{?enable_python_manpage}
 BuildRequires: python-sphinx
 %endif
+
+Patch0: satyr-0.13-elfutils-0.158.patch
+Patch1: satyr-0.13-elfutils-unwinder.patch
+Patch2: satyr-0.13-disable-fingerprints.patch
+Patch3: satyr-0.13-unwinder-refresh-config-h.patch
 
 %description
 Satyr is a library that can be used to create and process microreports.
@@ -59,6 +70,10 @@ Python bindings for %{name}.
 
 %prep
 %setup -q
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 %build
 %configure \
@@ -101,6 +116,36 @@ make check
 %endif
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 0.13-4
+- Mass rebuild 2014-01-24
+
+* Wed Jan 22 2014 Martin Milata <mmilata@redhat.com> 0.13-3
+- Fix build with elfutils unwinder
+  - Resolves: #1051569
+
+* Tue Jan 14 2014 Martin Milata <mmilata@redhat.com> 0.13-2
+- Use elfutils unwinder
+  - Resolves: #1051569
+- Disable function fingerprinting
+  - Resolves: #1052402
+
+* Tue Jan 07 2014 Martin Milata <mmilata@redhat.com> 0.13-1
+- Rebase to satyr-0.13
+  - Resolves: #1040900
+- Includes patch to build against elfutils-0.158
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 0.9-3
+- Mass rebuild 2013-12-27
+
+* Wed Dec 04 2013 Martin Milata <mmilata@redhat.com> 0.9-2
+- Fix malformed JSON for some Java and koops reports
+  - Resolves: #1035317
+  - Resolves: #1036790
+- Fix memory leak in RPM handling
+  - Resolves: #1016780
+- Check for unsigned overflows
+  - Resolves: #1034869
+
 * Wed Sep 11 2013 Jakub Filak <jfilak@redhat.com> 0.9-1
 - New upstream version
   - Enrich koops uReport data with koops text and kernel version.
