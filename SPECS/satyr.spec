@@ -19,7 +19,7 @@
 
 Name: satyr
 Version: 0.13
-Release: 8%{?dist}
+Release: 12%{?dist}
 Summary: Tools to create anonymous, machine-friendly problem reports
 Group: System Environment/Libraries
 License: GPLv2+
@@ -70,6 +70,15 @@ Patch11: satyr-0.13-dont-free-gdb-stacktrace.patch
 # 1142346, better handling of infinite recursion
 Patch12: satyr-0.13-better-inf-recursion-handling.patch
 
+# 1210599, add functionality to generate a backtrace without saving a coredump
+Patch13: satyr-0.13-fulfill-missing-values-in-core-frames.patch
+Patch14: satyr-0.13-unwind-minor-refactoring.patch
+Patch15: satyr-0.13-support-unwinding-from-core-hook.patch
+Patch16: satyr-0.13-debug-unwinding-from-core-hook-using-satyr-binary.patch
+Patch17: satyr-0.13-disable-hook-unwind-on-kernels-w-o-PTRACE_SEIZE.patch
+Patch18: satyr-0.13-abrt-refactorize-unwinding-from-core-hook.patch
+Patch19: satyr-0.13-core_unwind-fix-the-missing-frame-build_id-and-file.patch
+
 %description
 Satyr is a library that can be used to create and process microreports.
 Microreports consist of structured data suitable to be analyzed in a fully
@@ -110,6 +119,13 @@ Python bindings for %{name}.
 %patch10 -p1
 %patch11 -p1
 %patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
 
 %build
 %configure \
@@ -152,6 +168,22 @@ make check
 %endif
 
 %changelog
+* Wed Sep 9 2015 Richard Marko <rmarko@redhat.com> - 0.13-12
+- apply last patch
+  - Related: #1210599
+
+* Wed Sep 9 2015 Richard Marko <rmarko@redhat.com> - 0.13-11
+- core unwind: fix the missing frame build_id and file_name
+  - Related: #1210599
+
+* Fri Jul 17 2015 Richard Marko <rmarko@redhat.com> - 0.13-10
+- leave saving of core backtrace to abrt hook
+  - Related: #1210599
+
+* Tue Jun 23 2015 Richard Marko <rmarko@redhat.com> - 0.13-9
+- Add functionality to generate a backtrace without saving a coredump
+  - Resolves: #1210599
+
 * Wed Nov 19 2014 Martin Milata <mmilata@redhat.com> - 0.13-8
 - Better handling of stacktraces with infinite recursion
   - Resolves: #1142346
