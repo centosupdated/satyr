@@ -19,7 +19,7 @@
 
 Name: satyr
 Version: 0.13
-Release: 14%{?dist}
+Release: 15%{?dist}
 Summary: Tools to create anonymous, machine-friendly problem reports
 Group: System Environment/Libraries
 License: GPLv2+
@@ -106,6 +106,10 @@ Patch30: satyr-0.13-Check-the-return-value-of-sr_parse_char_cspan.patch
 # 1342469, support for VARIANT and VARIANT_ID
 Patch31: satyr-0.13-os-add-support-for-OS-Variant.patch
 
+# 1260074, Incorrectly unwinding core_backtrace for stack overflow (aarch64)
+Patch32: satyr-0.13-Honor-frame-number-limit-in-GDB-core-unwinder.patch
+Patch33: satyr-0.13-testsuite-add-test-for-limit-frame-number-in-GDB-cor.patch
+
 %description
 Satyr is a library that can be used to create and process microreports.
 Microreports consist of structured data suitable to be analyzed in a fully
@@ -188,6 +192,10 @@ make check || {
 %endif
 
 %changelog
+* Tue Jun 19 2018 Matej Marusak <mmarusak@redhat.com> - 0.13-15
+- Honor frame number limit in GDB core unwinder
+  - Related: #1260074
+
 * Mon Jun 06 2016 Matej Habrnal <mhabrnal@redhat.com> - 0.13-14
 - add support for OS Variant
   - Related: #1342469
